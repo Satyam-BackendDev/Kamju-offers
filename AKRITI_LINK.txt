@@ -1,0 +1,6 @@
+Akriti Saxena – offer letter link
+
+https://satyam-backenddev.github.io/Kamju-offers/
+
+(Her details are now built into index.html, so the plain link works.
+For future candidates, make a personal link with hr.html.)

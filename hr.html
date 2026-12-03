@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Offer Link Generator · Kamju HR</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0f1f3d;color:#1a2233;font:16px/1.55 Inter,system-ui,sans-serif;padding:clamp(12px,4vw,40px) 12px}
+.card{max-width:640px;margin:0 auto;background:#fff;border-radius:6px;padding:clamp(20px,5vw,40px);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+h1{font:700 28px/1.1 "Source Serif 4",Georgia,serif;color:#0f1f3d;margin:0 0 6px}
+p.s{color:#5b6577;margin:0 0 22px;font-size:14.5px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}.f{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:5px}
+input{width:100%;font:16px Inter,sans-serif;padding:11px 12px;border:1px solid #c9d0db;border-radius:4px;min-height:46px}
+input:focus{outline:2px solid #2f6fed;border-color:#2f6fed}
+.out{margin-top:22px;background:#f4f6fa;border:1px solid #e3e7ee;border-radius:4px;padding:14px;font-size:13.5px;overflow-wrap:anywhere;min-height:54px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button,a.b{font:600 15px Inter,sans-serif;border:0;border-radius:4px;padding:12px 20px;min-height:46px;cursor:pointer;background:#0f1f3d;color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+a.b.alt,button.alt{background:#fff;color:#0f1f3d;border:1px solid #0f1f3d}
+.ok{color:#14804a;font-size:14px;margin-left:4px;align-self:center}
+@media(max-width:560px){.g{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Offer link generator</h1>
+  <p class="s">Kamju Creatives HR · fill in the candidate's details to create their personal offer-letter link.</p>
+  <div class="g">
+    <div class="f"><label for="name">Candidate full name</label><input id="name" placeholder="e.g. Riya Sharma"></div>
+    <div><label for="role">Designation</label><input id="role" placeholder="e.g. Graphic Designer"></div>
+    <div><label for="dept">Department</label><input id="dept" placeholder="e.g. Creative"></div>
+    <div><label for="salary">In-hand salary (₹ / month)</label><input id="salary" inputmode="numeric" placeholder="e.g. 15000"></div>
+    <div><label for="ctc">or Annual CTC (₹)</label><input id="ctc" inputmode="numeric" placeholder="leave blank if using in-hand"></div>
+    <div><label for="mgr">Reporting to</label><input id="mgr" placeholder="Satyam Rawat, Founder & CEO"></div>
+    <div><label for="with">Working with (optional)</label><input id="with" placeholder="e.g. Sapna Dhimole"></div>
+    <div><label for="email">Candidate email (optional)</label><input id="email" type="email"></div>
+    <div><label for="mobile">Candidate mobile (optional)</label><input id="mobile" inputmode="numeric" maxlength="10"></div>
+    <div class="f"><label for="duties">Key responsibilities (separate with | )</label><input id="duties" placeholder="Brand growth strategy | Content planning | Social media handling"></div>
+    <div><label for="city">Candidate city (optional)</label><input id="city" placeholder="e.g. Bhopal"></div>
+    <div><label for="ref">Offer ref no.</label><input id="ref"></div>
+    <div><label for="date">Letter date</label><input id="date" value="03 December 2026"></div>
+    <div><label for="valid">Offer valid until</label><input id="valid" value="07 December 2026, 6:00 PM"></div>
+  </div>
+  <div class="out" id="out">The link will appear here.</div>
+  <div class="row">
+    <button id="copy" type="button">Copy link</button>
+    <a class="b alt" id="open" href="#" target="_blank" rel="noopener">Preview letter</a>
+    <a class="b alt" id="wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+    <span class="ok" id="ok"></span>
+  </div>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const F = ["name","role","dept","salary","ctc","mgr","with","email","mobile","duties","city","ref","date","valid"];
+$("ref").value = "KC/HR/2026/OL-" + String(Date.now()).slice(-4);
+const base = location.href.replace(/[^/]*([?#].*)?$/, "") + "index.html";
+function enc(o){ const b = new TextEncoder().encode(JSON.stringify(o)); let s=""; b.forEach(x=>s+=String.fromCharCode(x)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function build(){
+  const o = {}; F.forEach(k => { const v = $(k).value.trim(); if (v) o[k] = v; });
+  const url = base + "?o=" + enc(o);
+  $("out").textContent = o.name ? url : "Enter at least the candidate's name.";
+  $("open").href = url;
+  const first = (o.name||"").split(" ")[0];
+  $("wa").href = "https://wa.me/?text=" + encodeURIComponent(`Dear ${first}, congratulations! Please find your offer letter from Kamju Creatives here. Kindly review, upload your documents and accept the offer: ${url}`);
+  return o.name ? url : "";
+}
+F.forEach(k => $(k).addEventListener("input", build)); build();
+$("copy").addEventListener("click", async () => { const u = build(); if(!u) return; try { await navigator.clipboard.writeText(u); $("ok").textContent = "Copied ✓"; } catch(e) { $("ok").textContent = "Select the link above and copy it"; } setTimeout(()=>$("ok").textContent="",2500); });
+}
+</script>
+</body>
+</html>
